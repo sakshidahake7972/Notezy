@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}About Us — Notezy{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    {% if not_found %}
+      <div class="flash flash-warning" style="margin-bottom: 20px;">
+        <span>The page you requested was not found. Here's more about Notezy — or <a href="{{ url_for('index') }}" style="text-decoration:underline;font-weight:600;">return Home</a>.</span>
+      </div>
+    {% endif %}
+    <div class="breadcrumb"><a href="{{ url_for('index') }}">Home</a> / <span>About</span></div>
+    <h1>Built by students, for <span class="gradient-text">stress-free studying</span></h1>
+    <p>Notezy replaces scattered chat groups and broken drive links with a single organized home for college notes, PYQ papers, and practical lab files.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="stats-row about-stats reveal">
+      <div class="card stat-item">
+        <div class="stat-value gradient-text">{{ stats.total_resources }}</div>
+        <div class="stat-label">Study Resources</div>
+      </div>
+      <div class="card stat-item">
+        <div class="stat-value gradient-text">{{ stats.subjects_count }}</div>
+        <div class="stat-label">Active Subjects</div>
+      </div>
+      <div class="card stat-item">
+        <div class="stat-value gradient-text">{{ stats.total_downloads }}</div>
+        <div class="stat-label">Files Downloaded</div>
+      </div>
+      <div class="card stat-item">
+        <div class="stat-value gradient-text">{{ stats.students_count }}</div>
+        <div class="stat-label">Registered Students</div>
+      </div>
+    </div>
+
+    <div class="grid grid-3" style="margin-top: 36px;">
+      <article class="card reveal">
+        <div class="feature-icon purple">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <h3>Organized by Subject &amp; Sem</h3>
+        <p style="margin-top:8px;">Every note, question paper, and practical file is tagged by semester, subject, and year so exam prep takes minutes instead of hours.</p>
+      </article>
+
+      <article class="card reveal">
+        <div class="feature-icon indigo">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <h3>Real Flask Authentication</h3>
+        <p style="margin-top:8px;">Student accounts are stored securely in SQLite using hashed passwords, CSRF-protected forms, and server-side Flask sessions.</p>
+      </article>
+
+      <article class="card reveal">
+        <div class="feature-icon violet">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </div>
+        <h3>Preview &amp; Instant Download</h3>
+        <p style="margin-top:8px;">Preview text notes and lab code directly in your browser before downloading clean copies to study offline anytime.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section section-subtle" id="faq">
+  <div class="container">
+    <div class="section-header center">
+      <span class="section-kicker">FAQ</span>
+      <h2 class="section-title">Frequently asked questions</h2>
+    </div>
+
+    <div class="faq-list">
+      <div class="faq-item open">
+        <button type="button" class="faq-question">
+          <span>Do I need an account to download notes or PYQs?</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-answer">No! Everyone can search, preview, and download study materials right away. Creating a free student account unlocks uploading notes, saving bookmarks, and tracking your download history.</div>
+      </div>
+
+      <div class="faq-item">
+        <button type="button" class="faq-question">
+          <span>What file types can students upload?</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-answer">Notezy supports PDF, TXT, MD, DOC, DOCX, PPT, PPTX, ZIP, and programming files (PY, C, CPP, JAVA, JS, HTML, CSS, SQL) up to 16 MB per file.</div>
+      </div>
+
+      <div class="faq-item">
+        <button type="button" class="faq-question">
+          <span>Where is Notezy data stored?</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="faq-answer">All user accounts, resource metadata, bookmarks, download logs, and contact messages are stored in a local SQLite database (<code>notezy.db</code>), while uploaded files live in the <code>uploads/</code> folder.</div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

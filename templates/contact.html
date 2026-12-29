@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Contact Us — Notezy{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="{{ url_for('index') }}">Home</a> / <span>Contact</span></div>
+    <h1>Get in touch with <span class="gradient-text">Notezy</span></h1>
+    <p>Have a question, want to request a subject's PYQ paper, or found a bug? Send us a message and it will be saved directly to our support inbox.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container contact-grid">
+    <div class="contact-info">
+      <div class="card contact-info-card">
+        <div class="feature-icon purple">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </div>
+        <div>
+          <h3>Email Support</h3>
+          <p>support@notezy.edu (local demo contact)</p>
+        </div>
+      </div>
+
+      <div class="card contact-info-card">
+        <div class="feature-icon indigo">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        </div>
+        <div>
+          <h3>Campus Hub</h3>
+          <p>Student Innovation Center, Block B · Mon–Sat, 9 AM – 6 PM</p>
+        </div>
+      </div>
+
+      <div class="card contact-info-card">
+        <div class="feature-icon violet">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div>
+          <h3>Database Backed</h3>
+          <p>Every submission is validated server-side and stored in SQLite (<code>contact_messages</code> table).</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card contact-form-card">
+      <h2 style="font-size: 1.45rem; margin-bottom: 6px;">Send a message</h2>
+      <p style="margin-bottom: 22px;">We usually respond within 24–48 hours.</p>
+
+      <form method="POST" action="{{ url_for('contact') }}" class="form-stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+
+        <div class="form-row">
+          <div class="field">
+            <label for="cName">Your Name</label>
+            <input class="input" id="cName" name="name" type="text" value="{{ form_data.get('name', current_user.full_name if current_user else '') }}" placeholder="Aarav Sharma" required minlength="2" />
+          </div>
+          <div class="field">
+            <label for="cEmail">Email Address</label>
+            <input class="input" id="cEmail" name="email" type="email" value="{{ form_data.get('email', current_user.email if current_user else '') }}" placeholder="you@college.edu" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="cSubject">Topic</label>
+          <select class="select" id="cSubject" name="subject" required>
+            <option value="Request Study Material">Request Notes / PYQ Paper</option>
+            <option value="Report Issue">Report a Broken File / Bug</option>
+            <option value="General Feedback">General Feedback</option>
+            <option value="Contribute">Become a Campus Contributor</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="cMessage">Message</label>
+          <textarea class="textarea" id="cMessage" name="message" rows="5" placeholder="Tell us how we can help…" required minlength="10">{{ form_data.get('message', '') }}</textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg">Send Message</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

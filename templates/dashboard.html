@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard — Notezy{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container page-hero-inner">
+    <div>
+      <div class="breadcrumb"><a href="{{ url_for('index') }}">Home</a> / <span>Dashboard</span></div>
+      <h1>Hello, <span class="gradient-text">{{ current_user.full_name }}</span></h1>
+      <p>{{ current_user.department }} · {{ current_user.semester }} · {{ current_user.email }}</p>
+    </div>
+    <div class="hero-cta-row">
+      <button type="button" class="btn btn-primary" data-open-upload>+ Upload Resource</button>
+      <form method="POST" action="{{ url_for('logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <button type="submit" class="btn btn-secondary">Log out</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <!-- KPI Summary -->
+    <div class="stats-row" style="margin-bottom: 32px;">
+      <div class="card stat-item">
+        <div class="stat-value gradient-text">{{ my_uploads|length }}</div>
+        <div class="stat-label">My Uploads</div>
+      </div>
+      <div class="card stat-item">
+        <div class="stat-value gradient-text">{{ saved_resources|length }}</div>
+        <div class="stat-label">Saved Bookmarks</div>
+      </div>
+      <div class="card stat-item">
+        <div class="stat-value gradient-text">{{ recent_downloads|length }}</div>
+        <div class="stat-label">Recent Downloads</div>
+      </div>
+      <div class="card stat-item">
+        <div class="stat-value gradient-text">{{ total_upload_downloads }}</div>
+        <div class="stat-label">Downloads on Uploads</div>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <!-- My Uploads -->
+      <div class="card">
+        <div class="dash-card-head">
+          <h2>My Uploaded Resources</h2>
+          <button type="button" class="btn btn-soft btn-sm" data-open-upload>+ Add New</button>
+        </div>
+
+        {% if my_uploads %}
+          {% for r in my_uploads %}
+            <div class="dash-row">
+              <div>
+                <h4 class="resource-title" data-preview-id="{{ r.id }}">{{ r.title }}</h4>
+                <div class="dash-meta">
+                  <span class="badge badge-purple">{{ r.category|upper }}</span>
+                  <span>{{ r.subject }} · {{ r.semester }}</span>
+                  <span>{{ r.downloads }} downloads</span>
+                </div>
+              </div>
+              <div class="dash-row-actions">
+                <a href="{{ url_for('download_resource', resource_id=r.id) }}" class="btn btn-secondary btn-sm">Download</a>
+                <form method="POST" action="{{ url_for('delete_resource', resource_id=r.id) }}" onsubmit="return confirm('Delete this resource permanently?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                  <button type="submit" class="btn btn-danger-soft btn-sm">Delete</button>
+                </form>
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-state compact">
+            <p>You haven't uploaded any study materials yet.</p>
+            <button type="button" class="btn btn-primary btn-sm" data-open-upload>Upload Your First Note</button>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Saved Bookmarks -->
+      <div class="card" id="saved">
+        <div class="dash-card-head">
+          <h2>Saved Bookmarks</h2>
+          <a href="{{ url_for('index') }}#library" class="btn btn-ghost btn-sm">Browse all</a>
+        </div>
+
+        {% if saved_resources %}
+          {% for r in saved_resources %}
+            <div class="dash-row">
+              <div>
+                <h4 class="resource-title" data-preview-id="{{ r.id }}">{{ r.title }}</h4>
+                <div class="dash-meta">
+                  <span>{{ r.subject }} · {{ r.semester }}</span>
+                  <span>{{ r.file_type }}</span>
+                </div>
+              </div>
+              <div class="dash-row-actions">
+                <button type="button" class="btn btn-soft btn-sm" data-preview-id="{{ r.id }}">View</button>
+                <a href="{{ url_for('download_resource', resource_id=r.id) }}" class="btn btn-primary btn-sm">Download</a>
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-state compact">
+            <p>Click the bookmark icon on any note, PYQ, or practical to save it here.</p>
+            <a href="{{ url_for('index') }}#notes" class="btn btn-soft btn-sm">Explore Notes</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Recent Downloads -->
+    <div class="card" style="margin-top: 24px;">
+      <div class="dash-card-head">
+        <h2>Recent Download History</h2>
+      </div>
+      {% if recent_downloads %}
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Resource</th>
+                <th>Subject</th>
+                <th>Category</th>
+                <th>Format</th>
+                <th>Downloaded At</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for d in recent_downloads %}
+                <tr>
+                  <td><strong>{{ d.title }}</strong></td>
+                  <td>{{ d.subject }}</td>
+                  <td><span class="badge badge-neutral">{{ d.category|upper }}</span></td>
+                  <td>{{ d.file_type }}</td>
+                  <td>{{ d.downloaded_at }}</td>
+                  <td><a href="{{ url_for('download_resource', resource_id=d.id) }}" class="text-link">Download again</a></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p style="color: var(--text-muted);">No downloads yet. Download any note or PYQ paper and it will appear here.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

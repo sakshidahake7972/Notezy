@@ -1,0 +1,334 @@
+{% extends "base.html" %}
+{% block title %}Notezy — College Student Notes, PYQs & Practicals{% endblock %}
+
+{% macro resource_card(r) %}
+<article class="resource-card reveal">
+  <div class="resource-top">
+    <div class="resource-badges">
+      {% if r.category == 'notes' %}
+        <span class="badge badge-purple">Notes</span>
+      {% elif r.category == 'pyq' %}
+        <span class="badge badge-indigo">PYQ {{ r.year }}</span>
+      {% else %}
+        <span class="badge badge-violet">Practical</span>
+      {% endif %}
+      <span class="badge badge-neutral">{{ r.semester }}</span>
+    </div>
+    <button
+      type="button"
+      class="icon-btn bookmark-btn {{ 'active' if r.id in bookmark_ids else '' }}"
+      data-bookmark-id="{{ r.id }}"
+      title="{{ 'Remove bookmark' if r.id in bookmark_ids else 'Save bookmark' }}"
+      aria-label="Toggle bookmark for {{ r.title }}">
+      <svg viewBox="0 0 24 24" fill="{{ 'currentColor' if r.id in bookmark_ids else 'none' }}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+    </button>
+  </div>
+
+  <h3 class="resource-title" data-preview-id="{{ r.id }}">{{ r.title }}</h3>
+  <p class="resource-desc">{{ r.description }}</p>
+
+  <div class="resource-meta">
+    <span><strong>{{ r.subject }}</strong></span>
+    <span>{{ r.file_type }} · {{ format_size(r.file_size) }}</span>
+    <span>{{ r.downloads }} downloads</span>
+  </div>
+
+  <div class="resource-footer">
+    <button type="button" class="btn btn-soft btn-sm" data-preview-id="{{ r.id }}">
+      Preview
+    </button>
+    <a href="{{ url_for('download_resource', resource_id=r.id) }}" class="btn btn-primary btn-sm">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Download
+    </a>
+  </div>
+</article>
+{% endmacro %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <div class="hero-eyebrow">
+        <span class="hero-dot" aria-hidden="true"></span>
+        Your college study hub, simplified
+      </div>
+      <h1>Ace every semester with <span class="gradient-text">Notezy</span></h1>
+      <p class="hero-lead">
+        Access, search, organize, and download semester-wise student notes, previous year question papers, and practical lab files in one clean workspace.
+      </p>
+
+      <!-- Live Search Bar -->
+      <form class="hero-search-wrap" method="GET" action="{{ url_for('index') }}#library" autocomplete="off">
+        <div class="hero-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input
+            type="text"
+            name="q"
+            id="heroSearchInput"
+            value="{{ active_filters.q }}"
+            placeholder="Search DBMS, Data Structures, PYQ 2025, Python lab…"
+            aria-label="Search study materials" />
+          <button type="submit" class="btn btn-primary">Search</button>
+        </div>
+        <div class="search-suggestions" id="heroSuggestions" role="listbox"></div>
+      </form>
+
+      <div class="hero-quick-tags">
+        <span>Trending:</span>
+        <a href="{{ url_for('index', subject='DBMS') }}#library">DBMS</a>
+        <a href="{{ url_for('index', subject='Data Structures') }}#library">Data Structures</a>
+        <a href="{{ url_for('index', category='pyq') }}#library">PYQ Papers</a>
+        <a href="{{ url_for('index', category='practical') }}#library">Lab Practicals</a>
+      </div>
+
+      <div class="hero-cta-row">
+        <a href="#notes" class="btn btn-primary btn-lg">Explore Notes</a>
+        {% if current_user %}
+          <button type="button" class="btn btn-secondary btn-lg" data-open-upload>Upload Resource</button>
+        {% else %}
+          <a href="{{ url_for('register') }}" class="btn btn-secondary btn-lg">Create Free Account</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Hero Visual Card -->
+    <div class="hero-visual">
+      <div class="hero-showcase">
+        <div class="showcase-bar">
+          <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <span class="badge badge-purple">Live SQLite Library</span>
+        </div>
+
+        <a href="#notes" class="mini-row">
+          <div class="mini-icon purple">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </div>
+          <div>
+            <h4>Student Notes</h4>
+            <p>{{ stats.notes_count }} curated unit-wise guides</p>
+          </div>
+        </a>
+
+        <a href="#pyq" class="mini-row">
+          <div class="mini-icon indigo">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+          </div>
+          <div>
+            <h4>Previous Year Question Papers</h4>
+            <p>{{ stats.pyq_count }} exam-ready university papers</p>
+          </div>
+        </a>
+
+        <a href="#practicals" class="mini-row">
+          <div class="mini-icon violet">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          </div>
+          <div>
+            <h4>Practical Lab Files</h4>
+            <p>{{ stats.practical_count }} coding manuals &amp; cheat sheets</p>
+          </div>
+        </a>
+      </div>
+
+      <div class="floating-pill top-right">
+        <strong>{{ stats.total_downloads }}+</strong>
+        <span>downloads</span>
+      </div>
+      <div class="floating-pill bottom-left">
+        <strong>100% Free</strong>
+        <span>for students</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Live Stats Strip -->
+<section class="stats-strip">
+  <div class="container stats-row">
+    <div class="stat-item">
+      <div class="stat-value gradient-text">{{ stats.notes_count }}</div>
+      <div class="stat-label">Study Note Packs</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value gradient-text">{{ stats.pyq_count }}</div>
+      <div class="stat-label">Question Papers (PYQ)</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value gradient-text">{{ stats.practical_count }}</div>
+      <div class="stat-label">Practical Lab Files</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value gradient-text">{{ stats.total_downloads }}</div>
+      <div class="stat-label">Total Downloads</div>
+    </div>
+  </div>
+</section>
+
+<!-- Search & Filter Library Bar -->
+<section class="section" id="library">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-kicker">Search &amp; Filter</span>
+        <h2 class="section-title">Find exactly what you need</h2>
+        <p class="section-subtitle">Filter across all notes, PYQs, and practical files stored in Notezy's SQLite database.</p>
+      </div>
+      {% if has_filters %}
+        <a href="{{ url_for('index') }}#library" class="btn btn-secondary btn-sm">Clear filters</a>
+      {% endif %}
+    </div>
+
+    <form class="filter-panel" method="GET" action="{{ url_for('index') }}#library" id="filterForm">
+      <div class="filter-grid">
+        <div class="field">
+          <label for="filterQ">Keyword</label>
+          <input class="input" id="filterQ" name="q" type="text" value="{{ active_filters.q }}" placeholder="Topic, author, subject, or year…" />
+        </div>
+        <div class="field">
+          <label for="filterCategory">Category</label>
+          <select class="select" id="filterCategory" name="category">
+            <option value="">All Categories</option>
+            <option value="notes" {{ 'selected' if active_filters.category == 'notes' else '' }}>Student Notes</option>
+            <option value="pyq" {{ 'selected' if active_filters.category == 'pyq' else '' }}>PYQ Papers</option>
+            <option value="practical" {{ 'selected' if active_filters.category == 'practical' else '' }}>Practical Files</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="filterSubject">Subject</label>
+          <select class="select" id="filterSubject" name="subject">
+            <option value="">All Subjects</option>
+            {% for s in subjects %}
+              <option value="{{ s }}" {{ 'selected' if active_filters.subject == s else '' }}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="filterSemester">Semester</label>
+          <select class="select" id="filterSemester" name="semester">
+            <option value="">All Semesters</option>
+            {% for sem in semesters %}
+              <option value="{{ sem }}" {{ 'selected' if active_filters.semester == sem else '' }}>{{ sem }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="filter-actions">
+        <span class="results-count">
+          Showing <strong>{{ filtered_resources|length }}</strong> matching resource{{ '' if filtered_resources|length == 1 else 's' }}
+        </span>
+        <div class="filter-actions-right">
+          <select class="select select-sm" name="sort" aria-label="Sort resources">
+            <option value="popular" {{ 'selected' if active_filters.sort == 'popular' else '' }}>Most Downloaded</option>
+            <option value="newest" {{ 'selected' if active_filters.sort == 'newest' else '' }}>Newest First</option>
+            <option value="title" {{ 'selected' if active_filters.sort == 'title' else '' }}>Title A–Z</option>
+          </select>
+          <button type="submit" class="btn btn-primary btn-sm">Apply Filters</button>
+        </div>
+      </div>
+    </form>
+
+    {% if has_filters %}
+      {% if filtered_resources %}
+        <div class="grid grid-3">
+          {% for r in filtered_resources %}
+            {{ resource_card(r) }}
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <h3>No matching study materials found</h3>
+          <p>Try another keyword or clear your filters to browse all notes, PYQs, and practical files.</p>
+          <a href="{{ url_for('index') }}#library" class="btn btn-primary">Reset Filters</a>
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+</section>
+
+<!-- Student Notes Section -->
+<section class="section section-subtle" id="notes">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-kicker">Student Notes</span>
+        <h2 class="section-title">Subject-wise study materials</h2>
+        <p class="section-subtitle">Clean revision notes and unit summaries ready for quick preview or instant download.</p>
+      </div>
+      {% if current_user %}
+        <button type="button" class="btn btn-soft" data-open-upload>+ Upload Notes</button>
+      {% else %}
+        <a href="{{ url_for('login') }}" class="btn btn-soft">Log in to Upload</a>
+      {% endif %}
+    </div>
+
+    <div class="grid grid-3">
+      {% for r in notes %}
+        {{ resource_card(r) }}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Previous Year Question Papers Section -->
+<section class="section" id="pyq">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-kicker indigo">PYQ Archive</span>
+        <h2 class="section-title">Previous year question papers</h2>
+        <p class="section-subtitle">Understand exam patterns, repeated questions, and marking schemes before exam day.</p>
+      </div>
+      <a href="{{ url_for('index', category='pyq') }}#library" class="btn btn-secondary btn-sm">Filter all PYQs</a>
+    </div>
+
+    <div class="grid grid-3">
+      {% for r in pyqs %}
+        {{ resource_card(r) }}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Practical Files Section -->
+<section class="section section-subtle" id="practicals">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="section-kicker">Lab &amp; Practicals</span>
+        <h2 class="section-title">Practical files &amp; coding resources</h2>
+        <p class="section-subtitle">Download ready-to-reference Python, SQL, C++, and web development practical lab files.</p>
+      </div>
+      <a href="{{ url_for('index', category='practical') }}#library" class="btn btn-secondary btn-sm">Filter all Practicals</a>
+    </div>
+
+    <div class="grid grid-2">
+      {% for r in practicals %}
+        {{ resource_card(r) }}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Call to Action -->
+<section class="section">
+  <div class="container">
+    <div class="cta-banner reveal">
+      <div>
+        <h2>Have clean notes or solved lab files?</h2>
+        <p>Join Notezy to save bookmarks, track downloads, and upload helpful materials for your classmates.</p>
+      </div>
+      <div class="cta-actions">
+        {% if current_user %}
+          <button type="button" class="btn btn-white btn-lg" data-open-upload>Upload Resource</button>
+          <a href="{{ url_for('dashboard') }}" class="btn btn-outline-white btn-lg">Open Dashboard</a>
+        {% else %}
+          <a href="{{ url_for('register') }}" class="btn btn-white btn-lg">Create Student Account</a>
+          <a href="{{ url_for('contact') }}" class="btn btn-outline-white btn-lg">Contact Us</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

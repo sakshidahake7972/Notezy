@@ -1,0 +1,23 @@
+NOTEZY PYQ ARCHIVE — DBMS END-SEMESTER EXAMINATION (2025)
+Duration: 3 Hours | Maximum Marks: 70
+==========================================================
+
+SECTION A — Short Answer Questions (5 x 4 = 20 Marks)
+1. Differentiate between Logical and Physical Data Independence.
+2. Explain Candidate Key, Primary Key, and Foreign Key with examples.
+3. Define ACID properties of a database transaction.
+4. What is a View in SQL? Why is it used?
+5. State the difference between DELETE, TRUNCATE, and DROP.
+
+SECTION B — Long Answer Questions (5 x 10 = 50 Marks)
+6. Draw an ER diagram for a College Library Management System showing entities,
+   relationships, cardinalities, and keys. Convert it into relational tables.
+7. Normalize the relation R(StudentID, CourseID, StudentName, CourseName,
+   Instructor, InstructorPhone) up to BCNF. Show each step clearly.
+8. Given tables Employee(emp_id, name, dept_id, salary) and Department(dept_id,
+   dept_name), write SQL queries to:
+   (a) Find departments with average salary > 55000.
+   (b) List the second highest salary.
+   (c) Display employees along with their department name using JOIN.
+9. Explain Conflict Serializability using precedence graphs with an example.
+10. Compare B-Tree and B+ Tree indexing in terms of structure and query speed.

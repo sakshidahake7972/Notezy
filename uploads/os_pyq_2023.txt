@@ -1,0 +1,13 @@
+NOTEZY PYQ ARCHIVE — OPERATING SYSTEMS EXAMINATION (2023)
+Duration: 3 Hours | Maximum Marks: 70
+==========================================================
+
+1. Explain the difference between a Process and a Thread.
+2. Calculate average waiting time and turnaround time using FCFS, SJF, and
+   Round Robin (quantum = 3) for given arrival and burst times.
+3. Write pseudocode for the Producer-Consumer problem using semaphores.
+4. Explain Banker's Algorithm for deadlock avoidance with a safe-state example.
+5. Compare FIFO, LRU, and Optimal page replacement on reference string:
+   7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2 (3 frames).
+6. Differentiate between Paging and Segmentation.
+7. Discuss SSTF, SCAN, and C-SCAN disk scheduling algorithms.

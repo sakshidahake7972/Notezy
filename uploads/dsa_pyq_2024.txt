@@ -1,0 +1,17 @@
+NOTEZY PYQ ARCHIVE — DATA STRUCTURES EXAMINATION (2024)
+Duration: 3 Hours | Maximum Marks: 70
+==========================================================
+
+SECTION A (5 x 4 = 20 Marks)
+1. Define asymptotic notations: Big-O, Omega, and Theta.
+2. Write the algorithm to detect a loop in a singly linked list.
+3. Convert the infix expression A + B * (C - D) / E into postfix.
+4. Distinguish between BFS and DFS with suitable applications.
+5. What are collision resolution techniques in hashing?
+
+SECTION B (5 x 10 = 50 Marks)
+6. Implement Queue operations using two Stacks and analyze complexity.
+7. Construct an AVL tree by inserting: 30, 20, 40, 10, 25, 5, 35. Label rotations.
+8. Trace Quick Sort on the array [42, 17, 65, 23, 8, 54, 31].
+9. Apply Dijkstra's algorithm on a weighted graph of 5 vertices from source A.
+10. Compare Binary Search Tree, AVL Tree, and Heap data structures.
