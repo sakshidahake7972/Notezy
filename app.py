@@ -64,6 +64,13 @@ SUBJECTS = [
 SEMESTERS = ["Sem 1", "Sem 2", "Sem 3", "Sem 4", "Sem 5", "Sem 6", "Sem 7", "Sem 8"]
 
 app = Flask(__name__)
+@app.route('/sitemap.xml')
+def sitemap():
+    return send_from_directory(
+        app.root_path,
+        'sitemap.xml',
+        mimetype='application/xml'
+    )
 @app.route('/google81484c2ca8defc9d.html')
 def google_verification():
     return send_from_directory(
