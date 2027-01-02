@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://notezy-1lic.onrender.com/sitemap.xml
