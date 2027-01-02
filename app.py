@@ -64,6 +64,13 @@ SUBJECTS = [
 SEMESTERS = ["Sem 1", "Sem 2", "Sem 3", "Sem 4", "Sem 5", "Sem 6", "Sem 7", "Sem 8"]
 
 app = Flask(__name__)
+@app.route('/robots.txt')
+def robots_txt():
+    return send_from_directory(
+        app.root_path,
+        'robots.txt',
+        mimetype='text/plain'
+    )
 @app.route('/sitemap.xml')
 def sitemap():
     return send_from_directory(
