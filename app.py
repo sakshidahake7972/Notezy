@@ -23,6 +23,7 @@ from pathlib import Path
 
 from flask import (
     Flask,
+    Response,
     abort,
     flash,
     g,
@@ -30,7 +31,6 @@ from flask import (
     redirect,
     render_template,
     request,
-    send_from_directory,
     session,
     url_for,
 )
@@ -64,25 +64,64 @@ SUBJECTS = [
 SEMESTERS = ["Sem 1", "Sem 2", "Sem 3", "Sem 4", "Sem 5", "Sem 6", "Sem 7", "Sem 8"]
 
 app = Flask(__name__)
-@app.route('/robots.txt')
+# ==========================================
+# GOOGLE SEO CONFIGURATION
+# ==========================================
+
+BASE_URL = "https://notezy-1lic.onrender.com"
+
+
+# Robots.txt
+@app.route("/robots.txt")
 def robots_txt():
-    return send_from_directory(
-        app.root_path,
-        'robots.txt',
-        mimetype='text/plain'
-    )
-@app.route('/sitemap.xml')
+    content = f"""User-agent: *
+Allow: /
+
+Sitemap: {BASE_URL}/sitemap.xml
+"""
+    return Response(content, mimetype="text/plain")
+
+
+# Sitemap.xml
+@app.route("/sitemap.xml")
 def sitemap():
-    return send_from_directory(
-        app.root_path,
-        'sitemap.xml',
-        mimetype='application/xml'
+    pages = [
+        "",
+        "/about",
+        "/contact",
+        "/login",
+        "/register"
+    ]
+
+    xml_urls = ""
+
+    for page in pages:
+        xml_urls += f"""
+        <url>
+            <loc>{BASE_URL}{page}</loc>
+        </url>
+        """
+
+    xml_content = f"""<?xml version="1.0" encoding="UTF-8"?>
+    <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+        {xml_urls}
+    </urlset>
+    """
+
+    return Response(
+        xml_content,
+        mimetype="application/xml"
     )
-@app.route('/google81484c2ca8defc9d.html')
+
+
+# Google Search Console Verification
+# Replace the filename below with your ACTUAL
+# verification filename provided by Google.
+@app.route("/google81484c2ca8defc9d.html")
 def google_verification():
-    return send_from_directory(
-        app.root_path,
-        'google81484c2ca8defc9d.html'
+    return Response(
+        "google-site-verification: google81484c2ca8defc9d.html",
+        mimetype="text/html"
     )
 # Set NOTEZY_SECRET_KEY in production environment.
 app.config["SECRET_KEY"] = os.environ.get("NOTEZY_SECRET_KEY", "notezy-local-dev-secret-change-in-production")
